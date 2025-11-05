@@ -1,0 +1,53 @@
+📚 HOW TO RUN KINDLE TO NOTION
+================================
+
+EASIEST WAY:
+------------
+1. Find the file "start.command" in this folder
+2. Double-click it
+3. A terminal window will open and the server will start
+4. Open your browser and go to: http://localhost:8080
+5. Upload your clippings file and sync!
+
+To stop the server: Close the terminal window or press Ctrl+C
+
+
+ALTERNATIVE WAY (if double-click doesn't work):
+------------------------------------------------
+1. Right-click "start.command"
+2. Select "Open With" → "Terminal"
+3. The server will start
+4. Open your browser to: http://localhost:8080
+
+
+WHAT YOU NEED:
+--------------
+✓ Your Kindle's "My Clippings.txt" file
+✓ Your Notion API token (from https://www.notion.so/my-integrations)
+✓ Your Notion Database ID (from your database URL)
+
+
+FIRST TIME SETUP (do once):
+----------------------------
+1. Open Terminal
+2. Type: cd ~/Repos/kindle-to-notion
+3. Type: pip install -r requirements.txt
+4. Done! Now you can use the "start.command" file
+
+
+TROUBLESHOOTING:
+----------------
+- If double-click doesn't work, try the alternative way above
+- If port 8080 is in use, the app will show an error
+  Solution: Close any other apps using that port
+- If you see "Permission denied", run: chmod +x start.command
+
+
+AFTER IT STARTS:
+----------------
+You'll see a beautiful web interface where you can:
+1. Upload your clippings file (drag & drop works!)
+2. See which books were found
+3. Enter your Notion credentials
+4. Sync to Notion
+5. See detailed results of what was added/updated

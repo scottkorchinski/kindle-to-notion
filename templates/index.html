@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kindle to Notion</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 40px;
+            font-size: 0.95em;
+        }
+
+        .step {
+            margin-bottom: 30px;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .step-number {
+            background: #667eea;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 10px;
+        }
+
+        .step-title {
+            font-size: 1.1em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .upload-area {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+
+        .upload-area.dragover {
+            border-color: #667eea;
+            background: #f0f2ff;
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 3em;
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .file-info {
+            background: #f8f9ff;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .book-list {
+            max-height: 200px;
+            overflow-y: auto;
+            margin-top: 10px;
+        }
+
+        .book-item {
+            padding: 8px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .book-item:last-child {
+            border-bottom: none;
+        }
+
+        .book-title {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .book-author {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .book-count {
+            color: #667eea;
+            font-size: 0.85em;
+        }
+
+        input[type="text"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: border-color 0.3s;
+            margin-bottom: 15px;
+        }
+
+        input[type="text"]:focus,
+        input[type="password"]:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #5568d3;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            display: none;
+        }
+
+        .loading.show {
+            display: block;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .notion-fields {
+            display: none;
+        }
+
+        .notion-fields.show {
+            display: block;
+        }
+
+        .help-text {
+            font-size: 0.85em;
+            color: #888;
+            margin-top: 5px;
+        }
+
+        .help-text a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .help-text a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📚 Kindle to Notion</h1>
+        <p class="subtitle">Import your Kindle highlights into Notion</p>
+
+        <!-- Step 1: Upload File -->
+        <div class="step">
+            <div class="step-header">
+                <div class="step-number">1</div>
+                <div class="step-title">Upload Clippings File</div>
+            </div>
+            <div class="upload-area" id="uploadArea">
+                <div class="upload-icon">📄</div>
+                <div class="upload-text">
+                    <strong>Click to browse</strong> or drag and drop<br>
+                    <small>My Clippings.txt from your Kindle</small>
+                </div>
+                <input type="file" id="fileInput" accept=".txt">
+            </div>
+            <div class="file-info" id="fileInfo">
+                <strong>📖 Found <span id="bookCount">0</span> book(s)</strong>
+                <div class="book-list" id="bookList"></div>
+            </div>
+        </div>
+
+        <!-- Step 2: Notion Credentials -->
+        <div class="step notion-fields" id="notionFields">
+            <div class="step-header">
+                <div class="step-number">2</div>
+                <div class="step-title">Notion Configuration</div>
+            </div>
+            <input type="password" id="notionToken" placeholder="Notion API Token">
+            <p class="help-text">
+                Get your token from <a href="https://www.notion.so/my-integrations" target="_blank">Notion Integrations</a>
+            </p>
+            <input type="text" id="databaseId" placeholder="Database ID">
+            <p class="help-text">
+                Find the database ID in your Notion database URL
+            </p>
+        </div>
+
+        <!-- Step 3: Sync Button -->
+        <div class="step">
+            <button id="syncButton" disabled>Sync to Notion</button>
+        </div>
+
+        <!-- Loading -->
+        <div class="loading" id="loading">
+            <div class="spinner"></div>
+            <div>Processing...</div>
+        </div>
+
+        <!-- Results -->
+        <div class="result" id="result"></div>
+    </div>
+
+    <script>
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const fileInfo = document.getElementById('fileInfo');
+        const bookList = document.getElementById('bookList');
+        const bookCount = document.getElementById('bookCount');
+        const notionFields = document.getElementById('notionFields');
+        const syncButton = document.getElementById('syncButton');
+        const loading = document.getElementById('loading');
+        const result = document.getElementById('result');
+
+        // Upload area click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // Drag and drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // File input change
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        // Handle file upload
+        async function handleFile(file) {
+            const formData = new FormData();
+            formData.append('file', file);
+
+            loading.classList.add('show');
+            result.classList.remove('show');
+            fileInfo.classList.remove('show');
+            notionFields.classList.remove('show');
+
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    return;
+                }
+
+                // Display books
+                bookCount.textContent = data.book_count;
+                bookList.innerHTML = data.books.map(book => `
+                    <div class="book-item">
+                        <div class="book-title">${book.title}</div>
+                        <div class="book-author">by ${book.author}</div>
+                        <div class="book-count">${book.highlight_count} highlight(s)</div>
+                    </div>
+                `).join('');
+
+                fileInfo.classList.add('show');
+                notionFields.classList.add('show');
+                syncButton.disabled = false;
+
+            } catch (error) {
+                showError('Failed to upload file: ' + error.message);
+            } finally {
+                loading.classList.remove('show');
+            }
+        }
+
+        // Sync to Notion
+        syncButton.addEventListener('click', async () => {
+            const notionToken = document.getElementById('notionToken').value.trim();
+            const databaseId = document.getElementById('databaseId').value.trim();
+
+            if (!notionToken || !databaseId) {
+                showError('Please fill in both Notion API token and Database ID');
+                return;
+            }
+
+            loading.classList.add('show');
+            result.classList.remove('show');
+            syncButton.disabled = true;
+
+            try {
+                const response = await fetch('/sync', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        notion_token: notionToken,
+                        database_id: databaseId
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.error) {
+                    showError(data.error);
+                    syncButton.disabled = false;
+                    return;
+                }
+
+                // Show success
+                const stats = data.stats;
+                let message = `<strong>Success!</strong><br><br>`;
+
+                // Show added books
+                if (stats.books_added > 0) {
+                    message += `<strong>📚 New books added (${stats.books_added}):</strong><br>`;
+                    stats.books_added_list.forEach(book => {
+                        message += `• ${book.title} by ${book.author} (${book.highlights} highlights)<br>`;
+                    });
+                    message += '<br>';
+                }
+
+                // Show updated books
+                if (stats.books_updated > 0) {
+                    message += `<strong>🔄 Books updated (${stats.books_updated}):</strong><br>`;
+                    stats.books_updated_list.forEach(book => {
+                        message += `• ${book.title} by ${book.author} (+${book.new_highlights} new highlights)<br>`;
+                    });
+                    message += '<br>';
+                }
+
+                message += `<strong>Total highlights added: ${stats.highlights_added}</strong>`;
+
+                if (stats.errors.length > 0) {
+                    message += `<br><br><strong>⚠️ Errors:</strong><br>${stats.errors.join('<br>')}`;
+                }
+
+                showSuccess(message);
+
+                // Reset form
+                fileInput.value = '';
+                document.getElementById('notionToken').value = '';
+                document.getElementById('databaseId').value = '';
+                fileInfo.classList.remove('show');
+                notionFields.classList.remove('show');
+
+            } catch (error) {
+                showError('Failed to sync: ' + error.message);
+                syncButton.disabled = false;
+            } finally {
+                loading.classList.remove('show');
+            }
+        });
+
+        function showError(message) {
+            result.className = 'result error show';
+            result.innerHTML = '<strong>Error:</strong> ' + message;
+        }
+
+        function showSuccess(message) {
+            result.className = 'result success show';
+            result.innerHTML = message;
+        }
+    </script>
+</body>
+</html>
